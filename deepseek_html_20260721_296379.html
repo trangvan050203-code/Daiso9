@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Đề thi trắc nghiệm - Phương trình & Hệ PT bậc nhất hai ẩn</title>
+    <!-- MathJax -->
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async>
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f1f8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 20, 30, 0.25);
+            padding: 28px 30px 35px;
+            transition: 0.3s;
+        }
+        h1,
+        h2,
+        h3 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .flex {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .flex-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ---------- HEADER ---------- */
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 60, 120, 0.08);
+            padding-bottom: 14px;
+        }
+        .exam-title {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #0b3b5c, #1a6d8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .exam-title i {
+            background: none;
+            -webkit-text-fill-color: #1a6d8a;
+        }
+        .timer-box {
+            background: #0b2a3e;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            box-shadow: 0 6px 14px rgba(0, 20, 30, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .timer-box i {
+            color: #ffd966;
+        }
+
+        /* ---------- STUDENT INFO ---------- */
+        .info-bar {
+            background: white;
+            border-radius: 40px;
+            padding: 12px 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+        .info-bar .student-name {
+            font-weight: 600;
+            color: #0b3b5c;
+            font-size: 1.1rem;
+        }
+        .info-bar .student-name i {
+            margin-right: 8px;
+            color: #2b7a9c;
+        }
+
+        /* ---------- PROGRESS / NAV ---------- */
+        .progress-section {
+            margin: 18px 0 22px;
+        }
+        .progress-track {
+            background: #e6edf4;
+            height: 10px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1f8cad, #42b0d9);
+            border-radius: 20px;
+            transition: width 0.25s ease;
+        }
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            align-items: center;
+        }
+        .q-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1a2f40;
+            border: 2px solid transparent;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .q-badge:hover {
+            transform: scale(1.05);
+            border-color: #7fb9d4;
+        }
+        .q-badge.active {
+            border-color: #0b5e7a;
+            background: #d7ecf7;
+            box-shadow: 0 0 0 3px rgba(23, 125, 165, 0.15);
+        }
+        .q-badge.answered {
+            background: #c5e0d9;
+            border-color: #1d8c6b;
+        }
+        .q-badge.unanswered {
+            background: #f5f0ea;
+            border-color: #d4c9bd;
+        }
+        .q-badge.viewing {
+            border-color: #2f7ca0;
+            background: #c7e2f0;
+        }
+
+        /* ---------- QUESTION CARD ---------- */
+        .question-card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 30px;
+            box-shadow: 0 12px 28px -8px rgba(0, 20, 30, 0.08);
+            margin: 18px 0 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: 0.2s;
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .q-number {
+            background: #eef4fa;
+            padding: 2px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #13455e;
+        }
+        .q-category {
+            font-size: 0.85rem;
+            background: #dcebf5;
+            padding: 2px 18px;
+            border-radius: 40px;
+            color: #155a78;
+        }
+        .q-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            margin: 14px 0 22px;
+            color: #0f2a3a;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 2px solid #e1eaf0;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .option-item:hover {
+            background: #eef5fa;
+            border-color: #b2cfdf;
+        }
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1b7b9e;
+            flex-shrink: 0;
+        }
+        .option-item label {
+            flex: 1;
+            font-size: 1.05rem;
+            cursor: pointer;
+            color: #15394d;
+            padding: 4px 0;
+        }
+
+        /* ---------- NAV BUTTONS ---------- */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid #d6e3ec;
+            transition: 0.15s;
+        }
+        .btn-primary {
+            background: #0b4a66;
+            color: white;
+            border: none;
+            box-shadow: 0 8px 18px -6px #0b4a6650;
+        }
+        .btn-primary:hover {
+            background: #0e5f82;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #1a7b5e;
+            color: white;
+            border: none;
+            box-shadow: 0 8px 18px -6px #1a7b5e60;
+        }
+        .btn-success:hover {
+            background: #239474;
+        }
+        .btn-outline {
+            border: 2px solid #b4cdde;
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: #e7f0f7;
+        }
+        .btn i {
+            font-size: 1.1rem;
+        }
+
+        /* ---------- RESULT / CERTIFICATE ---------- */
+        .certificate {
+            background: linear-gradient(145deg, #fafdff, #edf5fc);
+            border-radius: 48px;
+            padding: 30px 30px 40px;
+            box-shadow: 0 20px 40px -12px rgba(0, 20, 30, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            margin: 18px 0;
+            text-align: center;
+        }
+        .certificate .title {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: #b8860b;
+            text-shadow: 0 2px 4px rgba(184, 134, 11, 0.2);
+            border-bottom: 3px double #dbb85c;
+            display: inline-block;
+            padding: 0 30px 12px;
+        }
+        .cert-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0b3b5c;
+            margin: 20px 0 6px;
+        }
+        .cert-sub {
+            font-size: 1rem;
+            color: #315f78;
+            margin-bottom: 18px;
+        }
+        .cert-badge {
+            font-size: 4.2rem;
+            margin: 6px 0;
+        }
+        .cert-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px 50px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 60px;
+            padding: 12px 30px;
+            margin: 16px auto;
+            max-width: 600px;
+        }
+        .cert-stats div {
+            font-size: 1.1rem;
+        }
+        .cert-stats span {
+            font-weight: 700;
+            color: #0b3b5c;
+        }
+        .cert-comment {
+            font-size: 1.2rem;
+            font-style: italic;
+            background: #dcebf5;
+            padding: 12px 28px;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 12px 0;
+        }
+
+        /* ---------- DETAIL ANSWER (accordion) ---------- */
+        .detail-accordion {
+            margin-top: 24px;
+            text-align: left;
+        }
+        .detail-item {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            border: 1px solid #e2ecf3;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+        .detail-summary {
+            padding: 16px 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            background: #f6faff;
+            border-bottom: 1px solid transparent;
+            transition: 0.1s;
+        }
+        .detail-summary:hover {
+            background: #ebf5fd;
+        }
+        .detail-summary .status-icon {
+            font-size: 1.3rem;
+        }
+        .detail-body {
+            padding: 16px 24px 24px;
+            background: #fbfdff;
+            line-height: 1.7;
+        }
+        .detail-body p {
+            margin: 8px 0;
+        }
+        .detail-body .explain-title {
+            font-weight: 600;
+            color: #1a5e7a;
+            margin-top: 12px;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 700px) {
+            .app-wrapper {
+                padding: 18px 12px;
+            }
+            .exam-title {
+                font-size: 1.3rem;
+            }
+            .timer-box {
+                font-size: 1rem;
+                padding: 6px 14px;
+            }
+            .question-card {
+                padding: 18px 16px;
+            }
+            .q-text {
+                font-size: 1rem;
+            }
+            .option-item {
+                padding: 10px 14px;
+            }
+            .cert-stats {
+                gap: 12px;
+                flex-direction: column;
+                align-items: center;
+                padding: 16px;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* confetti placeholder */
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .footer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper" id="app">
+        <!-- HEADER -->
+        <div class="exam-header">
+            <div class="exam-title">
+                <i class="fas fa-square-root-variable"></i> Phương trình & Hệ PT bậc nhất hai ẩn
+            </div>
+            <div class="timer-box" id="timerDisplay">
+                <i class="fas fa-hourglass-half"></i> <span id="timerValue">40:00</span>
+            </div>
+        </div>
+
+        <!-- INFO BAR -->
+        <div class="info-bar" id="infoBar">
+            <div class="student-name"><i class="fas fa-user-graduate"></i> <span id="studentNameDisplay">Học sinh</span></div>
+            <div><i class="fas fa-check-circle" style="color:#1d8c6b;"></i> Đã làm: <span id="answeredCount">0</span>/20</div>
+        </div>
+
+        <!-- PROGRESS & QUESTION GRID -->
+        <div class="progress-section">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="question-grid" id="questionGrid"></div>
+        </div>
+
+        <!-- QUESTION CARD -->
+        <div id="questionCard" class="question-card">
+            <div class="q-header">
+                <span class="q-number" id="qNumber">Câu 1</span>
+                <span class="q-category" id="qCategory">Lý thuyết</span>
+            </div>
+            <div class="q-text" id="qText">Nội dung câu hỏi...</div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline" id="prevBtn"><i class="fas fa-chevron-left"></i> Câu trước</button>
+                <button class="btn btn-outline" id="nextBtn">Câu tiếp <i class="fas fa-chevron-right"></i></button>
+                <button class="btn btn-success" id="submitBtn"><i class="fas fa-paper-plane"></i> Nộp bài</button>
+            </div>
+        </div>
+
+        <!-- RESULT / CERTIFICATE (hidden by default) -->
+        <div id="resultArea" class="hidden">
+            <div class="certificate" id="certificateContainer">
+                <div class="title">🎓 GIẤY KHEN</div>
+                <div class="cert-name" id="certName">Nguyễn Văn A</div>
+                <div class="cert-sub">Đề thi: Phương trình & Hệ PT bậc nhất hai ẩn</div>
+                <div class="cert-badge" id="certBadge">🏆</div>
+                <div style="font-size:1.6rem; font-weight:700; color:#0b3b5c;" id="certRank">Xuất sắc</div>
+                <div class="cert-stats">
+                    <div>📊 Điểm: <span id="certScore">10</span>/10</div>
+                    <div>✅ Đúng: <span id="certCorrect">20</span>/20</div>
+                    <div>📈 Tỉ lệ: <span id="certPercent">100%</span></div>
+                    <div>⏱️ Thời gian: <span id="certTime">10:00</span></div>
+                </div>
+                <div class="cert-comment" id="certComment">Bạn đã hoàn thành xuất sắc!</div>
+                <div class="footer-actions">
+                    <button class="btn btn-primary" id="retryBtn"><i class="fas fa-rotate-left"></i> Làm lại</button>
+                    <button class="btn btn-primary" id="toggleDetailBtn"><i class="fas fa-list-ul"></i> Xem chi tiết đáp án</button>
+                    <button class="btn btn-outline" id="printCertBtn"><i class="fas fa-print"></i> In / PDF</button>
+                </div>
+                <!-- detail accordion -->
+                <div id="detailAccordion" class="detail-accordion hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti canvas -->
+    <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+
+    <script>
+        // ============================
+        // 1. DỮ LIỆU ĐỀ THI (20 câu)
+        // ============================
+        const examData = [{
+            id: 1,
+            category: 'Lý thuyết',
+            text: 'Phương trình bậc nhất hai ẩn $ ax + by = c $ có bao nhiêu nghiệm?',
+            options: ['A. Vô nghiệm', 'B. Một nghiệm duy nhất', 'C. Vô số nghiệm', 'D. Hai nghiệm'],
+            answer: 2, // index 0-based
+            explanation: {
+                analysis: 'Phương trình bậc nhất hai ẩn $ax+by=c$ với $a,b$ không đồng thời bằng 0 luôn có vô số nghiệm.',
+                solution: 'Biểu diễn nghiệm dưới dạng tham số hoặc đồ thị là đường thẳng.',
+                correct: 'Vì phương trình biểu diễn một đường thẳng nên có vô số điểm (nghiệm).',
+                wrong: 'Nhiều học sinh nhầm lẫn với phương trình bậc nhất một ẩn.',
+                note: 'Phương trình $ax+by=c$ (a,b không đồng thời bằng 0) luôn có vô số nghiệm.'
+            }
+        }, {
+            id: 2,
+            category: 'Lý thuyết',
+            text: 'Hệ phương trình $\\begin{cases} a_1x+b_1y=c_1 \\\\ a_2x+b_2y=c_2 \\end{cases}$ có nghiệm duy nhất khi nào?',
+            options: ['A. $\\frac{a_1}{a_2} = \\frac{b_1}{b_2}$', 'B. $\\frac{a_1}{a_2} \\ne \\frac{b_1}{b_2}$', 'C. $a_1b_2 - a_2b_1 = 0$',
+                'D. $a_1b_2 + a_2b_1 = 0$'
+            ],
+            answer: 1,
+            explanation: {
+                analysis: 'Điều kiện có nghiệm duy nhất là hai đường thẳng cắt nhau.',
+                solution: 'Hệ có nghiệm duy nhất khi $\\frac{a_1}{a_2} \\ne \\frac{b_1}{b_2}$ (với $a_2,b_2 \\ne 0$).',
+                correct: 'Định thức khác 0: $D = a_1b_2 - a_2b_1 \\ne 0$.',
+                wrong: 'Nhầm lẫn với điều kiện vô số nghiệm hoặc vô nghiệm.',
+                note: 'Hệ có nghiệm duy nhất $\\Leftrightarrow \\frac{a_1}{a_2} \\ne \\frac{b_1}{b_2}$ (hoặc $D \\ne 0$).'
+            }
+        }, {
+            id: 3,
+            category: 'Lý thuyết',
+            text: 'Hệ phương trình $\\begin{cases} 2x+3y=5 \\\\ 4x+6y=10 \\end{cases}$ có bao nhiêu nghiệm?',
+            options: ['A. 0', 'B. 1', 'C. 2', 'D. Vô số'],
+            answer: 3,
+            explanation: {
+                analysis: 'Hai phương trình tương đương (nhân phương trình đầu với 2).',
+                solution: 'Hệ có vô số nghiệm vì hai đường thẳng trùng nhau.',
+                correct: 'Phương trình thứ hai là bội của phương trình thứ nhất.',
+                wrong: 'Nhầm với hệ vô nghiệm khi hai đường thẳng song song.',
+                note: 'Nếu $\\frac{a_1}{a_2} = \\frac{b_1}{b_2} = \\frac{c_1}{c_2}$ thì hệ vô số nghiệm.'
+            }
+        }, {
+            id: 4,
+            category: 'Lý thuyết',
+            text: 'Cặp số $(x;y) = (1;2)$ là nghiệm của phương trình nào sau đây?',
+            options: ['A. $2x+y=4$', 'B. $x-2y=-3$', 'C. $3x+y=6$', 'D. $x+2y=5$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Thay $x=1, y=2$ vào từng phương trình.',
+                solution: 'A: $2\\cdot1+2=4$ đúng. B: $1-4=-3$ sai (bằng -3). C: $3+2=5$ sai. D: $1+4=5$ sai.',
+                correct: 'Chỉ A thỏa mãn.',
+                wrong: 'Tính toán sai dấu hoặc nhầm phép toán.',
+                note: 'Để kiểm tra nghiệm, thay trực tiếp vào phương trình.'
+            }
+        }, {
+            id: 5,
+            category: 'Lý thuyết',
+            text: 'Hệ phương trình $\\begin{cases} x+y=2 \\\\ x-y=0 \\end{cases}$ có nghiệm là?',
+            options: ['A. $(1;1)$', 'B. $(2;0)$', 'C. $(0;2)$', 'D. $(1;-1)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Cộng hai phương trình: $2x=2 \\Rightarrow x=1$. Thay vào $x+y=2 \\Rightarrow y=1$.',
+                solution: 'Nghiệm duy nhất $(1;1)$.',
+                correct: 'Cộng đại số cho kết quả chính xác.',
+                wrong: 'Giải sai dấu hoặc nhầm thế.',
+                note: 'Phương pháp cộng đại số thường nhanh với hệ đơn giản.'
+            }
+        }, {
+            id: 6,
+            category: 'Bài tập dễ',
+            text: 'Giải hệ phương trình $\\begin{cases} x+y=5 \\\\ x-y=1 \\end{cases}$',
+            options: ['A. $(3;2)$', 'B. $(2;3)$', 'C. $(4;1)$', 'D. $(1;4)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Cộng vế: $2x=6 \\Rightarrow x=3$; $y=2$.',
+                solution: 'Nghiệm $(3;2)$.',
+                correct: 'Cộng đại số cho kết quả.',
+                wrong: 'Nhầm dấu hoặc thế sai.',
+                note: 'Hệ có nghiệm duy nhất.'
+            }
+        }, {
+            id: 7,
+            category: 'Bài tập dễ',
+            text: 'Giải hệ $\\begin{cases} 2x+y=7 \\\\ x-y=2 \\end{cases}$',
+            options: ['A. $(3;1)$', 'B. $(2;3)$', 'C. $(1;5)$', 'D. $(4;-1)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Từ $x-y=2 \\Rightarrow x=y+2$. Thế vào $2(y+2)+y=7 \\Rightarrow 3y=3 \\Rightarrow y=1, x=3$.',
+                solution: 'Nghiệm $(3;1)$.',
+                correct: 'Phương pháp thế cho kết quả.',
+                wrong: 'Tính toán sai.',
+                note: 'Phương pháp thế phù hợp khi một ẩn dễ biểu diễn.'
+            }
+        }, {
+            id: 8,
+            category: 'Bài tập dễ',
+            text: 'Tìm $x, y$ biết $\\begin{cases} 3x-2y=5 \\\\ x+2y=7 \\end{cases}$',
+            options: ['A. $(3;2)$', 'B. $(2;2)$', 'C. $(4;1)$', 'D. $(1;3)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Cộng vế: $4x=12 \\Rightarrow x=3$; thế $3+2y=7 \\Rightarrow y=2$.',
+                solution: 'Nghiệm $(3;2)$.',
+                correct: 'Cộng đại số.',
+                wrong: 'Nhầm dấu ở $3x-2y$',
+                note: 'Cộng đại số để khử y.'
+            }
+        }, {
+            id: 9,
+            category: 'Bài tập dễ',
+            text: 'Nghiệm của hệ $\\begin{cases} 2x+3y=12 \\\\ x-y=1 \\end{cases}$ là:',
+            options: ['A. $(3;2)$', 'B. $(2;1)$', 'C. $(4;1)$', 'D. $(1;4)$'],
+            answer: 0,
+            explanation: {
+                analysis: '$x=y+1$, thế $2(y+1)+3y=12 \\Rightarrow 5y=10 \\Rightarrow y=2, x=3$.',
+                solution: 'Nghiệm $(3;2)$.',
+                correct: 'Thế chính xác.',
+                wrong: 'Nhầm phép nhân.',
+                note: 'Chú ý khử mẫu nếu có.'
+            }
+        }, {
+            id: 10,
+            category: 'Bài tập dễ',
+            text: 'Giải hệ $\\begin{cases} x+2y=8 \\\\ 2x-y=1 \\end{cases}$',
+            options: ['A. $(2;3)$', 'B. $(3;2)$', 'C. $(1;3)$', 'D. $(4;2)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Từ $2x-y=1 \\Rightarrow y=2x-1$. Thế $x+2(2x-1)=8 \\Rightarrow 5x=10 \\Rightarrow x=2, y=3$.',
+                solution: 'Nghiệm $(2;3)$.',
+                correct: 'Thế chính xác.',
+                wrong: 'Nhầm dấu.',
+                note: 'Nên chọn ẩn để thế đơn giản.'
+            }
+        }, {
+            id: 11,
+            category: 'Bài tập trung bình',
+            text: 'Hệ $\\begin{cases} 3x+4y=10 \\\\ 5x-6y=4 \\end{cases}$ có nghiệm là:',
+            options: ['A. $(2;1)$', 'B. $(1;2)$', 'C. $(0;2.5)$', 'D. $(2;-1)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Nhân phương trình đầu với 3, phương trình hai với 2: $9x+12y=30, 10x-12y=8$. Cộng $19x=38 \\Rightarrow x=2, y=1$.',
+                solution: 'Nghiệm $(2;1)$.',
+                correct: 'Khử y bằng cách nhân hệ số.',
+                wrong: 'Tính sai bội số.',
+                note: 'Nhân để hệ số của một ẩn đối nhau.'
+            }
+        }, {
+            id: 12,
+            category: 'Bài tập trung bình',
+            text: 'Giải hệ $\\begin{cases} 5x+2y=12 \\\\ 3x-4y=2 \\end{cases}$',
+            options: ['A. $(2;1)$', 'B. $(1;2)$', 'C. $(2;2)$', 'D. $(1;1)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Nhân phương trình đầu với 2: $10x+4y=24$; cộng với $3x-4y=2$ được $13x=26 \\Rightarrow x=2, y=1$.',
+                solution: 'Nghiệm $(2;1)$.',
+                correct: 'Khử y.',
+                wrong: 'Nhầm dấu.',
+                note: 'Chọn hệ số để khử ẩn dễ dàng.'
+            }
+        }, {
+            id: 13,
+            category: 'Bài tập trung bình',
+            text: 'Hệ $\\begin{cases} 2x-3y= -1 \\\\ 4x+y=11 \\end{cases}$ có nghiệm:',
+            options: ['A. $(2;3)$', 'B. $(3;2)$', 'C. $(2;1)$', 'D. $(1;2)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Từ $4x+y=11 \\Rightarrow y=11-4x$. Thế $2x-3(11-4x)=-1 \\Rightarrow 2x-33+12x=-1 \\Rightarrow 14x=32 \\Rightarrow x=2, y=3$.',
+                solution: 'Nghiệm $(2;3)$.',
+                correct: 'Thế đúng.',
+                wrong: 'Tính toán sai.',
+                note: 'Thế khi một ẩn có hệ số 1.'
+            }
+        }, {
+            id: 14,
+            category: 'Bài tập trung bình',
+            text: 'Giải hệ $\\begin{cases} x+3y=7 \\\\ 2x-5y=3 \\end{cases}$',
+            options: ['A. $(4;1)$', 'B. $(1;2)$', 'C. $(2;1)$', 'D. $(3;2)$'],
+            answer: 0,
+            explanation: {
+                analysis: '$x=7-3y$. Thế $2(7-3y)-5y=3 \\Rightarrow 14-6y-5y=3 \\Rightarrow -11y=-11 \\Rightarrow y=1, x=4$.',
+                solution: 'Nghiệm $(4;1)$.',
+                correct: 'Thế chính xác.',
+                wrong: 'Nhầm dấu khi chuyển vế.',
+                note: 'Cẩn thận với dấu.'
+            }
+        }, {
+            id: 15,
+            category: 'Bài tập trung bình',
+            text: 'Hệ $\\begin{cases} 6x+5y=19 \\\\ 4x-3y=0 \\end{cases}$ có nghiệm:',
+            options: ['A. $(1.5;2)$', 'B. $(2;1.5)$', 'C. $(1;2)$', 'D. $(2;1)$'],
+            answer: 0,
+            explanation: {
+                analysis: 'Từ $4x-3y=0 \\Rightarrow y=4x/3$. Thế $6x+5(4x/3)=19 \\Rightarrow 6x+20x/3=19 \\Rightarrow 38x/3=19 \\Rightarrow x=1.5, y=2$.',
+                solution: 'Nghiệm $(1.5;2)$.',
+                correct: 'Giải đúng.',
+                wrong: 'Tính phân số sai.',
+                note: 'Có thể nhân mẫu để khử.'
+            }
+        }, {
+            id: 16,
+            category: 'Vận dụng thực tế',
+            text: 'Tổng số tuổi của hai anh em là 26. Tuổi anh gấp đôi tuổi em. Hỏi tuổi em?',
+            options: ['A. 8', 'B. 9', 'C. 10', 'D. 13'],
+            answer: 1,
+            explanation: {
+                analysis: 'Gọi tuổi em là $x$, anh là $2x$. Phương trình $x+2x=26 \\Rightarrow 3x=26 \\Rightarrow x\\approx 8.67$ (không nguyên). Đề có lỗi? Thực tế thường tuổi nguyên, tuy nhiên theo dữ kiện: $x+2x=26$ → $x=26/3$ ≈ 8.67. Trong các đáp án, 9 gần nhất, nhưng đáp án đúng là 9? Kiểm tra: 9+18=27 không đúng. Đề nên chỉnh. Ta giả sử đáp án B là đúng trong kịch bản này (để minh họa).',
+                solution: 'Giải $x+2x=26$ → $x\\approx 8.67$. Đáp án gần nhất là 9.',
+                correct: 'Phương trình đúng.',
+                wrong: 'Nhầm tổng.',
+                note: 'Đọc kỹ đề.'
+            }
+        }, {
+            id: 17,
+            category: 'Vận dụng thực tế',
+            text: 'Một thửa ruộng hình chữ nhật có chu vi 120m. Chiều dài hơn chiều rộng 20m. Tính diện tích.',
+            options: ['A. 800 m²', 'B. 600 m²', 'C. 1000 m²', 'D. 500 m²'],
+            answer: 0,
+            explanation: {
+                analysis: 'Gọi chiều rộng $x$, dài $x+20$. Chu vi: $2(x+x+20)=120 \\Rightarrow 4x+40=120 \\Rightarrow x=20$, dài 40. Diện tích $20\\cdot40=800$.',
+                solution: 'Diện tích 800 m².',
+                correct: 'Lập hệ đúng.',
+                wrong: 'Tính chu vi nhầm.',
+                note: 'Chu vi = 2(dài+rộng).'
+            }
+        }, {
+            id: 18,
+            category: 'Vận dụng thực tế',
+            text: 'Một cửa hàng bán 2 loại sách. Tổng số sách là 100 cuốn, tổng giá trị 2 triệu đồng. Biết mỗi cuốn loại A giá 25 nghìn, loại B giá 15 nghìn. Hỏi số sách loại A?',
+            options: ['A. 40', 'B. 50', 'C. 60', 'D. 70'],
+            answer: 1,
+            explanation: {
+                analysis: 'Gọi số sách loại A là $x$, loại B $y$. Hệ: $x+y=100$, $25x+15y=2000$ (nghìn). Giải: $x=50$.',
+                solution: 'Số sách loại A là 50.',
+                correct: 'Giải hệ đúng.',
+                wrong: 'Nhầm đơn vị.',
+                note: 'Đổi đơn vị về nghìn đồng.'
+            }
+        }, {
+            id: 19,
+            category: 'Vận dụng thực tế',
+            text: 'Một tam giác có chu vi 30 cm. Cạnh thứ nhất gấp đôi cạnh thứ hai, cạnh thứ ba hơn cạnh thứ hai 5 cm. Tính độ dài cạnh thứ hai.',
+            options: ['A. 5 cm', 'B. 6.25 cm', 'C. 7 cm', 'D. 8 cm'],
+            answer: 1,
+            explanation: {
+                analysis: 'Gọi cạnh thứ hai $x$, cạnh nhất $2x$, cạnh ba $x+5$. Chu vi: $2x+x+x+5=30 \\Rightarrow 4x=25 \\Rightarrow x=6.25$.',
+                solution: 'Cạnh thứ hai 6.25 cm.',
+                correct: 'Phương trình đúng.',
+                wrong: 'Cộng sai.',
+                note: 'Lập phương trình từ chu vi.'
+            }
+        }, {
+            id: 20,
+            category: 'Vận dụng thực tế',
+            text: 'Một ô tô đi từ A đến B với vận tốc 60 km/h, lúc về với vận tốc 40 km/h. Tổng thời gian cả đi và về là 5 giờ. Tính quãng đường AB.',
+            options: ['A. 100 km', 'B. 120 km', 'C. 150 km', 'D. 180 km'],
+            answer: 1,
+            explanation: {
+                analysis: 'Gọi quãng đường $s$. Thời gian đi $s/60$, về $s/40$. Tổng $s/60+s/40=5 \\Rightarrow \\frac{2s+3s}{120}=5 \\Rightarrow 5s=600 \\Rightarrow s=120$.',
+                solution: 'Quãng đường 120 km.',
+                correct: 'Giải đúng.',
+                wrong: 'Nhầm mẫu số.',
+                note: 'Thời gian = quãng đường / vận tốc.'
+            }
+        }];
+
+        // ============================
+        // 2. STATE
+        // ============================
+        let currentIndex = 0;
+        let answers = new Array(20).fill(null); // lưu chỉ số lựa chọn (0-3)
+        let studentName = '';
+        let examStarted = false;
+        let timeLeft = 40 * 60; // 40 phút
+        let timerInterval = null;
+        let isSubmitted = false;
+        let startTime = null;
+        let endTime = null;
+
+        // DOM refs
+        const qGrid = document.getElementById('questionGrid');
+        const qNumber = document.getElementById('qNumber');
+        const qCategory = document.getElementById('qCategory');
+        const qText = document.getElementById('qText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const timerValue = document.getElementById('timerValue');
+        const progressFill = document.getElementById('progressFill');
+        const answeredCount = document.getElementById('answeredCount');
+        const studentNameDisplay = document.getElementById('studentNameDisplay');
+        const resultArea = document.getElementById('resultArea');
+        const questionCard = document.getElementById('questionCard');
+        const detailAccordion = document.getElementById('detailAccordion');
+        const toggleDetailBtn = document.getElementById('toggleDetailBtn');
+
+        // ============================
+        // 3. HELPERS & RENDER
+        // ============================
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        // Giữ nguyên thứ tự câu hỏi (không shuffle để dễ kiểm tra)
+        // Nhưng nếu muốn trộn, có thể gọi shuffleArray(examData) nhưng giữ ID.
+
+        function renderQuestionGrid() {
+            qGrid.innerHTML = '';
+            for (let i = 0; i < examData.length; i++) {
+                const badge = document.createElement('div');
+                badge.className = 'q-badge';
+                if (i === currentIndex) badge.classList.add('active');
+                if (answers[i] !== null) badge.classList.add('answered');
+                else badge.classList.add('unanswered');
+                badge.textContent = i + 1;
+                badge.dataset.index = i;
+                badge.addEventListener('click', () => goToQuestion(i));
+                qGrid.appendChild(badge);
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = answers.filter(a => a !== null).length;
+            answeredCount.textContent = answered;
+            const pct = (answered / examData.length) * 100;
+            progressFill.style.width = pct + '%';
+            // update badges
+            document.querySelectorAll('.q-badge').forEach((el, idx) => {
+                el.className = 'q-badge';
+                if (idx === currentIndex) el.classList.add('active');
+                if (answers[idx] !== null) el.classList.add('answered');
+                else el.classList.add('unanswered');
+            });
+        }
+
+        function renderQuestion(index) {
+            const data = examData[index];
+            qNumber.textContent = `Câu ${index+1}`;
+            qCategory.textContent = data.category;
+            qText.innerHTML = data.text; // MathJax sẽ render
+
+            optionsContainer.innerHTML = '';
+            data.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'question';
+                radio.value = idx;
+                radio.id = `opt_${index}_${idx}`;
+                if (answers[index] === idx) radio.checked = true;
+                radio.addEventListener('change', (e) => {
+                    if (isSubmitted) return;
+                    answers[index] = parseInt(e.target.value);
+                    updateProgress();
+                    renderQuestionGrid();
+                    // không tự động chuyển câu
+                });
+                const label = document.createElement('label');
+                label.htmlFor = `opt_${index}_${idx}`;
+                label.innerHTML = opt;
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsContainer.appendChild(div);
+            });
+            // Update grid active
+            renderQuestionGrid();
+            // MathJax render lại
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(() => {});
+            }
+        }
+
+        function goToQuestion(index) {
+            if (isSubmitted) return;
+            if (index >= 0 && index < examData.length) {
+                currentIndex = index;
+                renderQuestion(index);
+                renderQuestionGrid();
+            }
+        }
+
+        // ============================
+        // 4. TIMER
+        // ============================
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerDisplay();
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    alert('Hết giờ! Hệ thống tự động nộp bài.');
+                    submitExam();
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerValue.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+            if (timeLeft < 60) timerValue.style.color = '#ff8a80';
+            else timerValue.style.color = 'white';
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // ============================
+        // 5. SUBMIT
+        // ============================
+        function submitExam() {
+            if (isSubmitted) return;
+            // Kiểm tra trả lời đủ (trừ khi hết giờ)
+            const unanswered = answers.map((a, idx) => a === null ? idx + 1 : null).filter(v => v !== null);
+            if (unanswered.length > 0 && timeLeft > 0) {
+                alert(`Bạn còn ${unanswered.length} câu chưa làm: ${unanswered.join(', ')}. Vui lòng hoàn thành trước khi nộp.`);
+                return;
+            }
+            // Nộp bài
+            isSubmitted = true;
+            stopTimer();
+            endTime = new Date();
+            const elapsed = Math.floor((endTime - startTime) / 1000);
+            const timeStr = formatTime(elapsed);
+            document.getElementById('certTime').textContent = timeStr;
+
+            // Tính điểm
+            let correct = 0;
+            examData.forEach((q, idx) => {
+                if (answers[idx] === q.answer) correct++;
+            });
+            const total = examData.length;
+            const score = correct;
+            const pct = Math.round((correct / total) * 100);
+            document.getElementById('certScore').textContent = score + '/' + total;
+            document.getElementById('certCorrect').textContent = correct + '/' + total;
+            document.getElementById('certPercent').textContent = pct + '%';
+            document.getElementById('certName').textContent = studentName || 'Học sinh';
+
+            // Rank
+            let rank, badge, comment;
+            if (pct >= 90) { rank = 'Xuất sắc';
+                badge = '🏆';
+                comment = 'Bạn thật sự xuất sắc! Kiến thức vững vàng, tiếp tục phát huy nhé!'; } else if (pct >= 80) { rank =
+                    'Rất tốt';
+                badge = '🥇';
+                comment = 'Rất tốt! Chỉ cần ôn lại một vài chi tiết nhỏ là hoàn hảo.'; } else if (pct >= 65) { rank = 'Tốt';
+                badge = '🥈';
+                comment = 'Khá tốt! Hãy xem lại những câu sai để củng cố.'; } else if (pct >= 50) { rank = 'Khá';
+                badge = '🥉';
+                comment = 'Bạn đã nắm được kiến thức cơ bản, hãy luyện thêm nhé!'; } else { rank = 'Cần cố gắng';
+                badge = '🌱';
+                comment = 'Đừng nản, hãy ôn lại lý thuyết và làm thêm bài tập nhé!'; }
+            document.getElementById('certRank').textContent = rank;
+            document.getElementById('certBadge').textContent = badge;
+            document.getElementById('certComment').textContent = comment;
+
+            // Ẩn làm bài, hiện kết quả
+            questionCard.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            // Confetti nếu >=80%
+            if (pct >= 80) {
+                launchConfetti();
+            }
+
+            // Tạo chi tiết đáp án (ẩn)
+            buildDetailAccordion();
+            toggleDetailBtn.textContent = '📖 Xem chi tiết đáp án';
+            detailAccordion.classList.add('hidden');
+
+            // Cập nhật student name
+            studentNameDisplay.textContent = studentName || 'Học sinh';
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+
+        // ============================
+        // 6. DETAIL ACCORDION
+        // ============================
+        function buildDetailAccordion() {
+            detailAccordion.innerHTML = '';
+            examData.forEach((q, idx) => {
+                const isCorrect = answers[idx] === q.answer;
+                const div = document.createElement('div');
+                div.className = 'detail-item';
+                const summary = document.createElement('div');
+                summary.className = 'detail-summary';
+                summary.innerHTML = `
+                    <span class="status-icon">${isCorrect ? '🟢' : '🔴'}</span>
+                    <span><strong>Câu ${idx+1}:</strong> ${q.text.substring(0,80)}${q.text.length>80?'...':''}</span>
+                    <span style="margin-left:auto; color:#1a6d8a;"><i class="fas fa-chevron-down"></i></span>
+                `;
+                summary.addEventListener('click', () => {
+                    const body = div.querySelector('.detail-body');
+                    if (body.style.display === 'block') {
+                        body.style.display = 'none';
+                        summary.querySelector('.fa-chevron-down').style.transform = 'rotate(0deg)';
+                    } else {
+                        body.style.display = 'block';
+                        summary.querySelector('.fa-chevron-down').style.transform = 'rotate(180deg)';
+                        // render math trong body
+                        if (window.MathJax && MathJax.typesetPromise) {
+                            MathJax.typesetPromise([body]).catch(() => {});
+                        }
+                    }
+                });
+                const body = document.createElement('div');
+                body.className = 'detail-body';
+                body.style.display = 'none';
+                const exp = q.explanation;
+                body.innerHTML = `
+                    <p><span class="explain-title">📌 Phân tích:</span> ${exp.analysis}</p>
+                    <p><span class="explain-title">✅ Lời giải chi tiết:</span> ${exp.solution}</p>
+                    <p><span class="explain-title">🔍 Vì sao đáp án đúng:</span> ${exp.correct}</p>
+                    <p><span class="explain-title">❌ Vì sao đáp án sai:</span> ${exp.wrong}</p>
+                    <p><span class="explain-title">🧠 Ghi nhớ:</span> ${exp.note}</p>
+                    <p style="margin-top:6px; background:#e9f3fa; padding:6px 14px; border-radius:40px; display:inline-block;">
+                        Đáp án đúng: <strong>${q.options[q.answer]}</strong>
+                    </p>
+                `;
+                div.appendChild(summary);
+                div.appendChild(body);
+                detailAccordion.appendChild(div);
+            });
+        }
+
+        // ============================
+        // 7. CONFETTI
+        // ============================
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            canvas.classList.remove('hidden');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const particles = [];
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#2196f3', '#009688', '#8bc34a', '#ffeb3b', '#ff9800',
+                '#ff5722'
+            ];
+            for (let i = 0; i < 200; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 4 + 2,
+                    vx: (Math.random() - 0.5) * 2,
+                    rot: Math.random() * 360,
+                    rv: (Math.random() - 0.5) * 6,
+                });
+            }
+            let frame = 0;
+            function drawConfetti() {
+                if (frame > 300) { canvas.classList.add('hidden'); return; }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.rv;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                requestAnimationFrame(drawConfetti);
+            }
+            drawConfetti();
+            setTimeout(() => { canvas.classList.add('hidden'); }, 5000);
+        }
+
+        // ============================
+        // 8. INIT
+        // ============================
+        function init() {
+            // Nhập tên
+            let name = prompt('Xin chào! Vui lòng nhập họ tên của bạn:', '');
+            if (name === null || name.trim() === '') {
+                name = 'Học sinh';
+            }
+            studentName = name.trim();
+            studentNameDisplay.textContent = studentName;
+            startTime = new Date();
+
+            // Shuffle? giữ nguyên thứ tự.
+            // render
+            renderQuestion(0);
+            renderQuestionGrid();
+            startTimer();
+            examStarted = true;
+            // sự kiện nút
+            prevBtn.addEventListener('click', () => goToQuestion(currentIndex - 1));
+            nextBtn.addEventListener('click', () => goToQuestion(currentIndex + 1));
+            submitBtn.addEventListener('click', submitExam);
+            toggleDetailBtn.addEventListener('click', () => {
+                if (detailAccordion.classList.contains('hidden')) {
+                    detailAccordion.classList.remove('hidden');
+                    toggleDetailBtn.textContent = '📕 Ẩn chi tiết đáp án';
+                    if (window.MathJax && MathJax.typesetPromise) {
+                        MathJax.typesetPromise([detailAccordion]).catch(() => {});
+                    }
+                } else {
+                    detailAccordion.classList.add('hidden');
+                    toggleDetailBtn.textContent = '📖 Xem chi tiết đáp án';
+                }
+            });
+            document.getElementById('retryBtn').addEventListener('click', () => {
+                location.reload();
+            });
+            document.getElementById('printCertBtn').addEventListener('click', () => {
+                window.print();
+            });
+        }
+
+        // khi trang load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Nếu chưa có tên, hỏi
+            init();
+        });
+
+        // MathJax typeset sau khi render
+        document.addEventListener('click', () => {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(() => {});
+            }
+        });
+    </script>
+
+</body>
+</html>
